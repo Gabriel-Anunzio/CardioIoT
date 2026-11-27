@@ -4,29 +4,22 @@
 **Professor:** Andre Luis de Oliveira  
 Universidade Presbiteriana Mackenzie · Objetos Inteligentes Conectados
 
-Baixe o [pacote do projeto](CardioIoT_A4_Codigo_e_Evidencias.zip) para acessar a árvore de arquivos e os dados.
+Olá, professor Andre! Reuni aqui o código e os resultados do CardioIoT. Para testar a simulação, é só abrir o link abaixo e seguir estes passos.
 
-## Abrir o projeto
+## Como testar no Wokwi
 
-1. Abra o [CardioIoT no Wokwi](https://wokwi.com/projects/481880011598783489) e clique no botão verde ▶. O link é público.
-2. Aguarde a compilação. No monitor serial, procure a mensagem `MQTT conectado a test.mosquitto.org:1883`.
-3. Clique no bloco **AD8232 – modelo virtual**. Em **Eletrodo desconectado (0/1)**, selecione **1** e veja `lead=1` no serial. Volte para **0** para restabelecer a leitura. O controle de frequência ajusta o sinal sintético.
-4. Para consultar os oito ensaios, abra [medicoes-virtuais.csv](medicoes-virtuais.csv). Os gráficos e o log original estão na mesma pasta.
+1. Abra o [CardioIoT no Wokwi](https://wokwi.com/projects/481880011598783489) e clique no botão verde **▶ Start the simulation**. O projeto abre sem login.
+2. Aguarde a compilação. No monitor serial, procure a mensagem `MQTT conectado a test.mosquitto.org:1883`. É a confirmação de que o ESP32 abriu a conexão com o broker.
+3. Clique no módulo **AD8232 – modelo virtual** e mude **Eletrodo desconectado (0/1)** para **1**. O monitor serial deve mostrar `lead=1`. Depois, volte para **0** para restabelecer a leitura. O controle de frequência ajusta o sinal sintético.
 
-O projeto público usa o firmware de demonstração. Para repetir a coleta automática, use `testes/sketch-instrumentado.ino` em uma cópia do projeto. Essa versão abre um segundo cliente MQTT no ESP32 simulado e registra os quatro blocos recebidos e os quatro comandos com confirmação de início do PWM. Use apenas uma instância do projeto por vez para evitar que sessões com o mesmo identificador se desconectem.
+## Onde deixei os resultados
+
+Registrei quatro medições do sensor e quatro do atuador. Deixei os valores no [CSV](medicoes-virtuais.csv), os gráficos do [sensor](sensor.png) e do [atuador](atuador.png) e uma [captura do monitor serial](wokwi-ensaios.jpg). O log completo e o código estão no [ZIP do projeto](CardioIoT_A4_Codigo_e_Evidencias.zip).
+
+Usei o relógio virtual do ESP32. No sensor, medi do início do bloco de amostras até a recepção via MQTT. No atuador, medi do envio do comando até o início do PWM informado pelo firmware. Para repetir a coleta automática, deixei o arquivo `testes/sketch-instrumentado.ino` no ZIP. Use-o em uma cópia do projeto e execute uma instância por vez.
 
 ## Painel Node-RED
 
-Instale o Node-RED, inicie-o e importe `node-red/flows.json` pelo menu **Import**. Clique em **Deploy** e abra [o painel local](http://localhost:1880/cardioiot). Mantenha o Wokwi em execução. O painel exibe o ECG recebido e inclui um botão de teste do buzzer. A lógica do fluxo foi verificada localmente com entradas de teste. A recepção ao vivo no painel permanece pendente.
+Para abrir o painel local, inicie o Node-RED, importe `node-red/flows.json` pelo menu **Import** e clique em **Deploy**. Com o Wokwi em execução, abra [o painel](http://localhost:1880/cardioiot). Verifiquei a lógica do fluxo com entradas de teste locais. A recepção de dados ao vivo no painel ficou pendente.
 
-## Código e evidências
-
-| Pasta | Conteúdo |
-| --- | --- |
-| `wokwi/` | Firmware de demonstração, diagrama, modelo virtual do AD8232 e configuração MQTT |
-| `node-red/` | Fluxo importável e página do painel |
-| `testes/` | Firmware instrumentado, extração das medidas do log e teste de lógica do painel |
-| `dados/` | CSV, gráficos, capturas e log serial |
-| `docs/` | Diagrama da comunicação |
-
-O ensaio de 27/11/2026 usou o relógio virtual do ESP32. O intervalo do sensor inclui a formação do bloco de amostras. O intervalo do atuador termina no início do PWM. O broker público recebe somente dados sintéticos. A montagem virtual tem finalidade acadêmica.
+No ZIP, deixei o firmware e o circuito em `wokwi/`, o painel em `node-red/`, os scripts em `testes/`, as evidências em `dados/` e o diagrama de comunicação em `docs/`.

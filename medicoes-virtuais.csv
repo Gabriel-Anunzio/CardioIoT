@@ -1,0 +1,9 @@
+tipo,ensaio,id,origem_virtual_ms,destino_virtual_ms,diferenca_virtual_ms
+sensor,1,24,3740,4878,1138
+sensor,2,27,4040,5070,1030
+sensor,3,28,4140,5105,965
+sensor,4,29,4240,5141,901
+atuador,1,ensaio-5066,5174,5484,310
+atuador,2,ensaio-6449,6449,6812,363
+atuador,3,ensaio-8073,8143,8512,369
+atuador,4,ensaio-9508,9509,9776,267

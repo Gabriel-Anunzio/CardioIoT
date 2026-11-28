@@ -6,6 +6,13 @@ Universidade Presbiteriana Mackenzie · Objetos Inteligentes Conectados
 
 Olá, professor Andre! Reuni aqui o código e os resultados do CardioIoT. Para testar a simulação, é só abrir o link abaixo e seguir estes passos.
 
+## Vídeo de demonstração
+
+Apresentação do funcionamento do CardioIoT em tempo real,
+incluindo o sensor, o atuador e a comunicação via MQTT.
+
+[Link Video YouTube: https://youtu.be/y7bK6FhG-Kk]
+
 ## Como testar no Wokwi
 
 1. Abra o [CardioIoT no Wokwi](https://wokwi.com/projects/481880011598783489) e clique no botão verde **▶ Start the simulation**. O projeto abre sem login.

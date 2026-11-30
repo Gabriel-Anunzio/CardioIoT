@@ -1,0 +1,66 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CardioIoT</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#263245;font:16px system-ui}main{max-width:1100px;margin:auto;padding:25px}header{border-bottom:1px solid #ddd;padding-bottom:14px}h1{margin:0;color:#a40832}small{color:#5d6877}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}.box,section{background:white;border:1px solid #dbe0e8;border-radius:10px;padding:15px}.box strong{display:block;font-size:22px;margin-top:8px}canvas{width:100%;height:270px}button{background:#a40832;color:white;border:0;border-radius:6px;padding:12px 20px;font:inherit;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}footer{margin-top:16px;font-size:13px;color:#596577}</style></head><body><main><header><h1>CardioIoT</h1><small>Monitoramento experimental · AD8232 / ESP32 / MQTT</small></header><div class="grid"><div class="box">MQTT / dispositivo<strong id="conn">Aguardando</strong></div><div class="box">Eletrodos<strong id="lead">—</strong></div><div class="box">FC experimental<strong id="bpm">—</strong></div><div class="box">Blocos recebidos<strong id="count">0</strong></div></div><section><h3>ECG de teste (unidades ADC)</h3><canvas id="plot"></canvas><small id="last">Nenhum dado recebido.</small></section><section style="margin-top:14px"><h3>Atuador e mensagens MQTT</h3><button id="buzz">Testar buzzer (300 ms)</button><p id="command">O acionamento será confirmado pelo ESP32.</p><pre id="topics">Aguardando mensagens do broker.</pre></section><footer>Uso exclusivamente acadêmico com ECG sintético no Wokwi. Não é equipamento médico; não fornece diagnóstico.</footer></main><script src="https://cdn.jsdelivr.net/npm/paho-mqtt@1.1.0/paho-mqtt.min.js"></script><script>
+const el=id=>document.getElementById(id);const cv=el('plot');let data=[];let pending=null;function draw(){let w=cv.clientWidth,h=cv.clientHeight;cv.width=w*devicePixelRatio;cv.height=h*devicePixelRatio;let c=cv.getContext('2d');c.scale(devicePixelRatio,devicePixelRatio);c.strokeStyle='#e4e8ee';for(let j=0;j<=4;j++){let y=12+j*(h-28)/4;c.beginPath();c.moveTo(40,y);c.lineTo(w-10,y);c.stroke();c.fillStyle='#647084';c.fillText(4096-j*1024,2,y+3)}if(!data.length)return;c.strokeStyle='#a40832';c.lineWidth=1.5;let open=false;c.beginPath();data.forEach((v,i)=>{if(v===null){open=false;return}let x=40+i*(w-50)/Math.max(data.length-1,1),y=12+(4095-v)*(h-28)/4095;if(open)c.lineTo(x,y);else c.moveTo(x,y);open=true});c.stroke()}
+
+const prefix = 'cardioiot/a4-7e4b91c2/';
+let last = 0, count = 0, seq = null, status = null, bpm = null;
+let client;
+function render() {
+  const fresh = client?.isConnected() && Date.now() - last < 5000;
+  el('buzz').disabled = !fresh || Boolean(pending);
+  if (fresh) el('conn').textContent = 'Recebendo ECG';
+  else if (client?.isConnected()) el('conn').textContent = 'Broker conectado · aguardando ECG';
+  el('lead').textContent = fresh && status ? (status.lead_off ? 'Desconectados' : status.adc_bad ? 'ADC inválido' : 'Conectados') : '—';
+  el('bpm').textContent = fresh && status && !status.lead_off && !status.adc_bad && bpm > 0 ? bpm.toFixed(1) + ' bpm' : '—';
+  if (!fresh) data = [];
+  draw();
+}
+function receive(msg) {
+  if (msg.retained) return;
+  let p;
+  try { p = JSON.parse(msg.payloadString); } catch { return; }
+  if (!p || typeof p !== 'object') return;
+  const topic = msg.destinationName.slice(prefix.length);
+  if (topic === 'atuador/ack' && pending && p.id === pending) {
+    pending = null;
+    el('command').textContent = p.ok ? 'PWM confirmado pelo ESP32.' : 'ESP32 recusou o comando.';
+  }
+  if (p.device !== 'cardioiot-a4-7e4b91c2') return;
+  if (topic === 'ecg' && Array.isArray(p.samples) && p.samples.length === 25) {
+    if (seq !== null && p.seq !== seq + 1) data.push(null);
+    data.push(...p.samples.map(v => p.valid && Number.isFinite(v) ? v : null));
+    data = data.slice(-750);
+    last = Date.now(); seq = p.seq;
+    el('count').textContent = ++count;
+    el('last').textContent = 'Último bloco às ' + new Date(last).toLocaleTimeString() + ' · sequência ' + seq;
+  }
+  if (topic === 'status') status = p;
+  if (topic === 'frequencia') bpm = p.bpm;
+  el('topics').textContent = msg.destinationName + '\n' + msg.payloadString;
+}
+function reconnect() {
+  status = null; bpm = null; last = 0;
+  el('conn').textContent = 'Broker indisponível · tentando novamente';
+  setTimeout(connect, 4000);
+}
+function connect() {
+  client.connect({useSSL:true, timeout:10, onFailure:reconnect, onSuccess() {
+    client.subscribe(prefix + '#', {qos:1, onFailure() { client.disconnect(); reconnect(); }});
+  }});
+}
+el('buzz').onclick = () => {
+  if (!client.isConnected() || pending) return;
+  const id = 'painel-' + Date.now() + '-' + Math.random().toString(16).slice(2,10);
+  pending = id;
+  client.send(prefix + 'comando/buzzer', id, 1, false);
+  el('command').textContent = 'Aguardando confirmação do ESP32…';
+  setTimeout(() => { if (pending === id) { pending = null; el('command').textContent = 'ESP32 não confirmou o comando.'; } }, 5000);
+};
+el('buzz').disabled = true;
+if (window.Paho) {
+  client = new Paho.Client('test.mosquitto.org', 8081, '/mqtt', 'painel-' + Math.random().toString(16).slice(2));
+  client.onMessageArrived = receive;
+  client.onConnectionLost = reconnect;
+  connect();
+} else el('conn').textContent = 'Falha ao carregar o cliente MQTT';
+setInterval(render, 250);
+</script></body></html>

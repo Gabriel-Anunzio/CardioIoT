@@ -25,8 +25,12 @@ Registrei quatro medições do sensor e quatro do atuador. Deixei os valores no 
 
 Usei o relógio virtual do ESP32. No sensor, medi do início do bloco de amostras até a recepção via MQTT. No atuador, medi do envio do comando até o início do PWM informado pelo firmware. Para repetir a coleta automática, deixei o arquivo `testes/sketch-instrumentado.ino` no ZIP. Use-o em uma cópia do projeto e execute uma instância por vez.
 
-## Painel Node-RED
+## Painel ao vivo
 
-Para abrir o painel local, inicie o Node-RED, importe `node-red/flows.json` pelo menu **Import** e clique em **Deploy**. Com o Wokwi em execução, abra [o painel](http://localhost:1880/cardioiot). Verifiquei a lógica do fluxo com entradas de teste locais. A recepção de dados ao vivo no painel ficou pendente.
+Com a simulação em execução, abra o [painel CardioIoT](https://raw.githack.com/Gabriel-Anunzio/CardioIoT/main/painel.html). Também é possível baixar `painel.html` e abri-lo no navegador com acesso à internet. A página se conecta ao mesmo broker do ESP32 por WebSocket seguro na porta 8081 e assina `cardioiot/a4-7e4b91c2/#`.
+
+O contador aumenta a cada bloco de 25 amostras. Confira a sequência do último bloco junto ao gráfico. O botão **Testar buzzer** envia o comando ao ESP32 e mostra a confirmação quando recebe a resposta com o mesmo identificador.
+
+Para usar o painel Node-RED local, importe `node-red/flows.json`, clique em **Deploy** e abra http://localhost:1880/cardioiot.
 
 No ZIP, deixei o firmware e o circuito em `wokwi/`, o painel em `node-red/`, os scripts em `testes/`, as evidências em `dados/` e o diagrama de comunicação em `docs/`.

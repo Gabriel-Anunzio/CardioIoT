@@ -1,0 +1,18 @@
+digraph CardioIoT {
+  graph [splines=polyline, bgcolor="white", rankdir=TB, pad=.22, nodesep=.34, ranksep=.36]
+  node [shape=box, style="rounded,filled", color="#aabac9", fillcolor="#edf2f6", fontname="DejaVu Sans", fontsize=12, margin=".14,.08"]
+  edge [color="#385671", fontname="DejaVu Sans", fontsize=10]
+  sensor [label="AD8232 virtual"]
+  esp [label="ESP32 • ADC e PWM"]
+  buzzer [label="Buzzer virtual"]
+  broker [label="Mosquitto público"]
+  probe [label="Cliente de medição"]
+  painel [label="Painel web ao vivo"]
+  {rank=same; sensor; esp; buzzer}
+  {rank=same; probe; painel}
+  sensor -> esp [label="ECG e LO"]
+  esp -> buzzer [label="GPIO25"]
+  esp -> broker [label="MQTT / TCP 1883", dir=both]
+  broker -> probe [label="ECG, comando e ACK", dir=both]
+  broker -> painel [label="MQTT / WSS 8081", dir=both]
+}

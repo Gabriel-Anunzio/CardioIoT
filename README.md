@@ -6,7 +6,7 @@ Universidade Presbiteriana Mackenzie · Objetos Inteligentes Conectados
 
 O CardioIoT mostra no navegador o eletrocardiograma sintético gerado no Wokwi. O ESP32 lê o modelo virtual do AD8232 e publica os dados no Mosquitto. Pelo mesmo broker, o painel recebe os blocos de ECG e envia ao ESP32 o comando para acionar o buzzer.
 
-[Abrir o simulador Wokwi](https://wokwi.com/projects/481880011598783489) · [Abrir o painel ao vivo](https://raw.githack.com/Gabriel-Anunzio/CardioIoT/main/painel.html) · [Vídeo do projeto no YouTube](https://youtu.be/y7bK6FhG-Kk)
+[Abrir o simulador Wokwi](https://wokwi.com/projects/481880011598783489) · [Abrir o painel ao vivo](https://raw.githack.com/Gabriel-Anunzio/CardioIoT/main/painel.html) · [Vídeo do projeto no YouTube](https://youtu.be/9pMPgZ0ZGEw)
 
 ## Como reproduzir a demonstração
 
